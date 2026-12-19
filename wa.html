@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp Attendance Marker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px;background:#f1f7f3;color:#17231d;font-family:Arial,sans-serif}
+.app{max-width:720px;margin:auto}.header{background:linear-gradient(135deg,#075e3c,#19a463);color:#fff;padding:22px 18px;border-radius:18px}
+h1{margin:0 0 7px;font-size:24px}.header p{margin:0;font-size:14px}
+.panel{background:#fff;margin-top:14px;padding:16px;border-radius:16px;box-shadow:0 3px 14px #173b2510}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:bold;cursor:pointer}
+.secondary{background:#e7f2eb;color:#17613a}.count{margin-left:auto;color:#17613a;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:16px}
+.roll{min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dce8df;border-radius:10px;background:#fbfdfb;font-weight:bold;cursor:pointer}
+.roll input{width:18px;height:18px;margin:0;accent-color:#128c4a}
+.roll:has(input:checked){background:#e3f6e9;border-color:#42ad6c;color:#075e3c}
+h2{font-size:17px;margin:0 0 9px}textarea{width:100%;min-height:88px;resize:vertical;border:1px solid #d8e3db;border-radius:10px;padding:12px;font:15px/1.5 Arial;background:#fbfdfb}
+.hint{font-size:13px;color:#64746a;line-height:1.4;margin:8px 0 0}.send{width:100%;margin-top:14px;background:#128c4a;color:white;padding:15px;font-size:17px}
+@media(max-width:430px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.roll{min-height:46px}h1{font-size:22px}body{padding:10px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="header"><h1>📋 WhatsApp Attendance</h1><p>Select present students by roll number (1–80), then send the list.</p></header>
+<section class="panel">
+<div class="toolbar">
+<button class="secondary" id="selectAll" type="button">Select All</button>
+<button class="secondary" id="clearAll" type="button">Clear All</button>
+<span class="count" id="count">0 selected</span>
+</div>
+<div class="grid" id="rollGrid" aria-label="Roll numbers 1 to 80"></div>
+</section>
+<section class="panel">
+<h2>Selected roll numbers</h2>
+<textarea id="selectedList" readonly placeholder="Checked roll numbers will appear here..."></textarea>
+<p class="hint">The comma-separated list updates automatically.</p>
+<button class="send" id="sendWhatsApp" type="button">Send on WhatsApp ↗</button>
+<p class="hint">WhatsApp opens with the message pre-filled. Review it and tap Send in WhatsApp.</p>
+</section>
+</main>
+<script>
+(() => {
+ const grid=document.getElementById('rollGrid'), output=document.getElementById('selectedList');
+ const count=document.getElementById('count'), phone='918787047451';
+ for(let n=1;n<=80;n++){
+   const label=document.createElement('label'); label.className='roll';
+   const cb=document.createElement('input'); cb.type='checkbox'; cb.value=String(n);
+   cb.setAttribute('aria-label','Roll number '+n); cb.addEventListener('change',update);
+   const span=document.createElement('span'); span.textContent=n;
+   label.append(cb,span); grid.appendChild(label);
+ }
+ function selected(){return [...grid.querySelectorAll('input:checked')].map(x=>Number(x.value)).sort((a,b)=>a-b)}
+ function update(){const a=selected();output.value=a.join(', ');count.textContent=a.length+' selected'}
+ document.getElementById('selectAll').addEventListener('click',()=>{grid.querySelectorAll('input').forEach(x=>x.checked=true);update()});
+ document.getElementById('clearAll').addEventListener('click',()=>{grid.querySelectorAll('input').forEach(x=>x.checked=false);update()});
+ document.getElementById('sendWhatsApp').addEventListener('click',()=>{
+   const a=selected();if(!a.length){alert('Please select at least one roll number.');return}
+   const message='Attendance\nPresent Roll Numbers: '+a.join(', ');
+   window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+ });
+ update();
+})();
+</script>
+</body>
+</html>
